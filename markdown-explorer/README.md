@@ -5,7 +5,8 @@ A second file explorer for Orca's right sidebar (book icon) that only shows the 
 
 - Looks and behaves like Orca's own explorer: same rows, chevrons, Lucide icons, selection style
   and toolbar (Collapse All, Refresh), with arrow-key navigation. Well-known files (README,
-  CLAUDE/AGENTS, SKILL, CHANGELOG, `.claude/commands`, …) keep their own icons.
+  CLAUDE/AGENTS, SKILL, CHANGELOG, `.claude/commands`, …) keep their own icons; CLAUDE.md shows the
+  Claude logo.
 - Filter box that matches anywhere in the path.
 - In a Git repository it lists what `git ls-files` sees (tracked + untracked, `.gitignore` respected);
   elsewhere it walks the folder, skipping `node_modules`, `.git`, `dist`, `build` and friends.

@@ -39,7 +39,8 @@ test('lists every folder that holds a file', () => {
 test('gives well-known Markdown files their own icon', () => {
   assert.equal(iconFor('README.md'), 'info')
   assert.equal(iconFor('docs/Readme.markdown'), 'info')
-  assert.equal(iconFor('CLAUDE.md'), 'bot')
+  assert.equal(iconFor('CLAUDE.md'), 'claude')
+  assert.equal(iconFor('pkg/CLAUDE.local.md'), 'claude')
   assert.equal(iconFor('pkg/AGENTS.md'), 'bot')
   assert.equal(iconFor('.github/copilot-instructions.md'), 'bot')
   assert.equal(iconFor('.claude/skills/x/SKILL.md'), 'zap')

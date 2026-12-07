@@ -48,8 +48,8 @@ export const AUTO_EXPAND_LIMIT = 40
 /** Icons for well-known Markdown files, by lower-case file name. */
 const NAMED_ICONS: Record<string, IconId> = {
   'readme.md': 'info',
-  'claude.md': 'bot',
-  'claude.local.md': 'bot',
+  'claude.md': 'claude',
+  'claude.local.md': 'claude',
   'agents.md': 'bot',
   'agent.md': 'bot',
   'gemini.md': 'bot',
