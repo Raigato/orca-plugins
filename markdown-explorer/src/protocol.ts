@@ -5,14 +5,13 @@ export type MarkdownListing =
   | {
       status: 'ok'
       workspaceId: string
-      workspaceName: string
       root: string
       /** Paths relative to `root`, with `/` separators, sorted. */
       files: string[]
       truncated: boolean
     }
   | { status: 'no-workspace' }
-  | { status: 'unsupported'; workspaceName: string; reason: string }
+  | { status: 'unsupported'; reason: string }
 
 declare module 'orca' {
   interface PluginRequests {

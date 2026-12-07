@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "A second file explorer that only shows the Markdown files of the focused workspace.",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.291"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -16,8 +16,9 @@
         "id": "markdown-explorer",
         "title": "Markdown",
         "icon": "book",
-        "entry": "src/panel.tsx",
-        "ui": "components"
+        "entry": "src/panel.ts",
+        "ui": "html",
+        "whenHidden": "keep"
       }
     ]
   },

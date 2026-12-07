@@ -108,7 +108,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (workspace.hostId && workspace.hostId !== 'local') {
       return {
         status: 'unsupported',
-        workspaceName: workspace.name,
         reason: 'Only workspaces on this computer can be listed for now.'
       }
     }
@@ -117,7 +116,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     return {
       status: 'ok',
       workspaceId: workspace.id,
-      workspaceName: workspace.name,
       root: workspace.path,
       files,
       truncated

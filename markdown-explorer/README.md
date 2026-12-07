@@ -3,7 +3,9 @@
 A second file explorer for Orca's right sidebar (book icon) that only shows the Markdown files
 (`.md`, `.markdown`) of the focused workspace. Click a file to open it in an editor tab.
 
-- Folder tree, with single-folder chains folded (`docs/guides`) like the built-in explorer.
+- Looks and behaves like Orca's own explorer: same rows, chevrons, Lucide icons, selection style
+  and toolbar (Collapse All, Refresh), with arrow-key navigation. Well-known files (README,
+  CLAUDE/AGENTS, SKILL, CHANGELOG, `.claude/commands`, …) keep their own icons.
 - Filter box that matches anywhere in the path.
 - In a Git repository it lists what `git ls-files` sees (tracked + untracked, `.gitignore` respected);
   elsewhere it walks the folder, skipping `node_modules`, `.git`, `dist`, `build` and friends.
@@ -14,8 +16,10 @@ A second file explorer for Orca's right sidebar (book icon) that only shows the 
 
 | File               | Role                                                                    |
 | ------------------ | ----------------------------------------------------------------------- |
-| `orca-plugin.json` | Manifest: one components panel, `workspace:read` + `workspace:write`    |
-| `src/panel.tsx`    | The sidebar panel (Tree, filter, refresh)                               |
+| `orca-plugin.json` | Manifest: one HTML panel, `workspace:read` + `workspace:write`          |
+| `src/panel.ts`     | The sidebar panel: markup and styles copied from Orca's file explorer   |
+| `src/explorer-model.ts` | Tree rows, filtering and file icons (tested in Node)               |
+| `src/icons.ts`     | The Lucide icons the panel draws (ISC)                                  |
 | `src/worker.ts`    | Node worker: lists Markdown files, watches the folder, opens files      |
 | `src/protocol.ts`  | Typed panel ↔ worker requests (`md.list`, `md.open`) and `md.changed`   |
 
