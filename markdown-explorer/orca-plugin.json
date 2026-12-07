@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 2,
+  "id": "markdown-explorer",
+  "name": "Markdown Explorer",
+  "version": "0.1.0",
+  "description": "A second file explorer that only shows the Markdown files of the focused workspace.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "markdown-explorer",
+        "title": "Markdown",
+        "icon": "book",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" }
+  ]
+}
