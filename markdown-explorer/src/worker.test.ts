@@ -91,7 +91,25 @@ test('in a Git repository, follows .gitignore', async () => {
   try {
     const answer = await worker.request('md.list')
     assert.equal(answer.status, 'ok')
-    if (answer.status === 'ok') assert.deepEqual(answer.files, ['docs/guides/Setup.MD', 'docs/notes.markdown', 'README.md'])
+    if (answer.status === 'ok') {
+      assert.deepEqual(answer.files, ['docs/guides/Setup.MD', 'docs/notes.markdown', 'README.md'])
+      assert.deepEqual(answer.statuses, {
+        'README.md': 'added',
+        'docs/guides/Setup.MD': 'untracked',
+        'docs/notes.markdown': 'untracked'
+      })
+    }
+
+    // Committed, then edited: modified; a staged rename shows as renamed.
+    const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root })
+    git('add', 'docs')
+    git('commit', '-q', '-m', 'init')
+    writeFileSync(join(root, 'README.md'), '# changed\n')
+    git('mv', 'docs/notes.markdown', 'docs/renamed notes.md')
+    const later = await worker.request('md.list')
+    if (later.status === 'ok') {
+      assert.deepEqual(later.statuses, { 'README.md': 'modified', 'docs/renamed notes.md': 'renamed' })
+    } else assert.fail(later.status)
   } finally {
     await worker.deactivate()
     rmSync(root, { recursive: true, force: true })

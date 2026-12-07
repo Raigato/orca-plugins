@@ -1,6 +1,6 @@
 // `orca plugin test .` runs this in Node. The panel's DOM is checked in Orca itself.
 import { assert, test } from 'orca/testing'
-import { allFolders, iconFor, visibleRows } from './explorer-model'
+import { allFolders, dominantStatus, folderStatuses, iconFor, visibleRows } from './explorer-model'
 
 const files = ['README.md', 'docs/guides/setup.md', 'docs/intro.md', 'a/b/c/deep.md']
 const labels = (rows: { name: string; depth: number }[]) => rows.map((r) => '  '.repeat(r.depth) + r.name)
@@ -47,4 +47,22 @@ test('gives well-known Markdown files their own icon', () => {
   assert.equal(iconFor('.claude/agents/reviewer.md'), 'bot')
   assert.equal(iconFor('SECURITY.md'), 'triangle-alert')
   assert.equal(iconFor('docs/intro.md'), 'file-text')
+})
+
+test('colors rows with their Git status; folders take the strongest one below, as in Orca', () => {
+  const statuses = {
+    'docs/guides/setup.md': 'untracked',
+    'docs/intro.md': 'modified',
+    'a/b/c/deep.md': 'deleted'
+  } as const
+  const rows = visibleRows(files, new Set(allFolders(files)), '', statuses)
+  const status = (path: string) => rows.find((r) => r.path === path)?.status
+  assert.equal(status('docs/intro.md'), 'modified')
+  assert.equal(status('docs/guides'), 'untracked')
+  assert.equal(status('docs'), 'modified')
+  assert.equal(status('README.md'), null)
+  // A deletion marks no folder.
+  assert.equal(status('a'), null)
+  assert.equal(folderStatuses(statuses).has('a/b/c'), false)
+  assert.equal(dominantStatus(['copied', 'renamed', 'added']), 'added')
 })

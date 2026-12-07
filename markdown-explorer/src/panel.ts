@@ -2,11 +2,20 @@
 // styles of Orca's own explorer (src/renderer/src/components/right-sidebar/file-explorer); the
 // worker (src/worker.ts) lists and opens the files.
 import type { MarkdownListing } from './protocol'
-import { AUTO_EXPAND_LIMIT, allFolders, iconFor, visibleRows, type Row } from './explorer-model'
+import { AUTO_EXPAND_LIMIT, STATUS_LABELS, allFolders, iconFor, visibleRows, type Row } from './explorer-model'
 import { svg } from './icons'
 
 const STYLE = `
-:root { color-scheme: light dark; }
+:root {
+  color-scheme: light dark;
+  /* Orca's --git-decoration-* (main.css), light theme */
+  --git-modified: #895503; --git-added: #587c0c; --git-deleted: #ad0707;
+  --git-renamed: #007acc; --git-untracked: #007100; --git-copied: #007acc;
+}
+.dark {
+  --git-modified: #e2c08d; --git-added: #81b88b; --git-deleted: #c74e39;
+  --git-renamed: #73c991; --git-untracked: #73c991; --git-copied: #73c991;
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -70,6 +79,8 @@ button { font: inherit; color: inherit; background: none; border: 0; margin: 0; 
 .row[data-selected='true']:hover { background: color-mix(in srgb, var(--orca-foreground) 10%, var(--orca-accent)); }
 .dark .row[data-selected='true'] { background: color-mix(in srgb, var(--orca-accent) 70%, transparent); }
 .dark .row[data-selected='true']:hover { background: color-mix(in srgb, var(--orca-accent) 80%, transparent); }
+/* ml-auto shrink-0 text-[10px] font-semibold tracking-wide mr-2 */
+.git-label { margin-left: auto; margin-right: 8px; flex-shrink: 0; font-size: 10px; font-weight: 600; letter-spacing: .025em; }
 .spacer { width: 12px; height: 12px; flex-shrink: 0; }
 
 /* FileExplorer empty state: flex h-full items-center justify-center text-[11px] text-muted-foreground px-4 text-center */
@@ -197,7 +208,10 @@ function rowHtml(row: Row, selected: boolean): string {
   const lead = row.isDirectory
     ? svg('chevron-right', 'icon chevron') + svg(row.expanded ? 'folder-open' : 'folder')
     : '<span class="spacer"></span>' + svg(iconFor(row.path))
-  return `<button type="button" tabindex="-1" ${attrs}>${lead}<span class="name">${esc(row.name)}</span></button>`
+  // As in Orca: a changed row's name and letter take the status color, over the selection color.
+  const color = row.status ? ` style="color:var(--git-${row.status})"` : ''
+  const label = row.status ? `<span class="git-label"${color}>${STATUS_LABELS[row.status]}</span>` : ''
+  return `<button type="button" tabindex="-1" ${attrs}>${lead}<span class="name"${color}>${esc(row.name)}</span>${label}</button>`
 }
 
 function showEmpty(text: string): void {
@@ -223,7 +237,7 @@ function render(): void {
   if (data.status === 'unsupported') return showEmpty(data.reason)
 
   const query = state.query
-  state.rows = visibleRows(data.files, expandedSet(), query)
+  state.rows = visibleRows(data.files, expandedSet(), query, data.statuses)
   const selected = state.selected.get(data.root)
   collapseBtn.setAttribute('aria-disabled', String(query !== '' || expandedSet().size === 0))
 

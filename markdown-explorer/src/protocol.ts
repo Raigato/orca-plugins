@@ -1,6 +1,9 @@
 // The panel <-> worker contract, declared once: src/panel.tsx and src/worker.ts both read it.
 export {}
 
+/** Git's view of a file, as Orca's explorer names it. */
+export type GitFileStatus = 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked' | 'copied'
+
 export type MarkdownListing =
   | {
       status: 'ok'
@@ -9,6 +12,8 @@ export type MarkdownListing =
       /** Paths relative to `root`, with `/` separators, sorted. */
       files: string[]
       truncated: boolean
+      /** Changed Markdown files (relative paths), empty outside a Git repository. */
+      statuses: Record<string, GitFileStatus>
     }
   | { status: 'no-workspace' }
   | { status: 'unsupported'; reason: string }

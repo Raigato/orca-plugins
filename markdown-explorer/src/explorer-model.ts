@@ -1,5 +1,46 @@
 // The Markdown tree as rows, the way Orca's file explorer lays them out: no DOM, so tests run in Node.
 import type { IconId } from './icons'
+import type { GitFileStatus } from './protocol'
+
+/** Orca's STATUS_LABELS. */
+export const STATUS_LABELS: Record<GitFileStatus, string> = {
+  modified: 'M',
+  added: 'A',
+  deleted: 'D',
+  renamed: 'R',
+  untracked: 'U',
+  copied: 'C'
+}
+
+/** Orca's STATUS_PRIORITY: when a path has several statuses, the strongest one shows. */
+const STATUS_PRIORITY: Record<GitFileStatus, number> = {
+  deleted: 5,
+  modified: 4,
+  added: 3,
+  untracked: 3,
+  renamed: 2,
+  copied: 1
+}
+
+export function dominantStatus(statuses: Iterable<GitFileStatus>): GitFileStatus | null {
+  let best: GitFileStatus | null = null
+  for (const status of statuses) if (best === null || STATUS_PRIORITY[status] > STATUS_PRIORITY[best]) best = status
+  return best
+}
+
+/** Orca's buildFolderStatusMap: each folder takes the strongest status below it; deletions don't climb. */
+export function folderStatuses(statuses: Record<string, GitFileStatus>): Map<string, GitFileStatus> {
+  const below = new Map<string, GitFileStatus[]>()
+  for (const [path, status] of Object.entries(statuses)) {
+    if (status === 'deleted') continue
+    const parts = path.split('/')
+    for (let i = 1; i < parts.length; i++) {
+      const folder = parts.slice(0, i).join('/')
+      below.set(folder, [...(below.get(folder) ?? []), status])
+    }
+  }
+  return new Map([...below].map(([folder, list]) => [folder, dominantStatus(list)!]))
+}
 
 /** Below this many files, every folder starts open. */
 export const AUTO_EXPAND_LIMIT = 40
@@ -44,6 +85,7 @@ export type Row = {
   expanded: boolean
   /** Folder path, or the path of a file's folder ('' at the root). */
   parent: string
+  status: GitFileStatus | null
 }
 
 type Dir = { dirs: Map<string, Dir>; files: string[] }
@@ -83,7 +125,13 @@ export function filterFiles(files: string[], query: string): string[] {
  * The rows to draw, folders first then files, each sorted by name; children of closed folders are
  * left out. While filtering every matching folder is open.
  */
-export function visibleRows(files: string[], expanded: ReadonlySet<string>, query = ''): Row[] {
+export function visibleRows(
+  files: string[],
+  expanded: ReadonlySet<string>,
+  query = '',
+  statuses: Record<string, GitFileStatus> = {}
+): Row[] {
+  const folders = folderStatuses(statuses)
   const shown = filterFiles(files, query)
   const isOpen = query.trim() ? () => true : (path: string) => expanded.has(path)
   const rows: Row[] = []
@@ -91,7 +139,15 @@ export function visibleRows(files: string[], expanded: ReadonlySet<string>, quer
     for (const [name, child] of [...dir.dirs.entries()].sort(([a], [b]) => byName(a, b))) {
       const path = prefix + name
       const open = isOpen(path)
-      rows.push({ path, name, depth, isDirectory: true, expanded: open, parent: prefix.slice(0, -1) })
+      rows.push({
+        path,
+        name,
+        depth,
+        isDirectory: true,
+        expanded: open,
+        parent: prefix.slice(0, -1),
+        status: folders.get(path) ?? null
+      })
       if (open) walk(child, path + '/', depth + 1)
     }
     for (const file of [...dir.files].sort((a, b) => byName(a.slice(a.lastIndexOf('/') + 1), b.slice(b.lastIndexOf('/') + 1)))) {
@@ -101,7 +157,8 @@ export function visibleRows(files: string[], expanded: ReadonlySet<string>, quer
         depth,
         isDirectory: false,
         expanded: false,
-        parent: prefix.slice(0, -1)
+        parent: prefix.slice(0, -1),
+        status: statuses[file] ?? null
       })
     }
   }

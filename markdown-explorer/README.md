@@ -9,7 +9,10 @@ A second file explorer for Orca's right sidebar (book icon) that only shows the 
 - Filter box that matches anywhere in the path.
 - In a Git repository it lists what `git ls-files` sees (tracked + untracked, `.gitignore` respected);
   elsewhere it walks the folder, skipping `node_modules`, `.git`, `dist`, `build` and friends.
-- Refreshes when you switch workspace and when Markdown files are added, removed or renamed.
+- Git colors, as in Orca's explorer: a changed file shows its status letter (M, A, U, R, C) in
+  the theme's Git color, and each folder takes the strongest status among the files inside it.
+- Refreshes when you switch workspace, when a Markdown file is added, removed, renamed or edited,
+  and when you stage, commit or check out.
 - Only workspaces on this computer for now (SSH / remote runtimes show a notice).
 
 ## Layout
