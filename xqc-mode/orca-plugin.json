@@ -1,0 +1,19 @@
+{
+  "manifestVersion": 2,
+  "id": "xqc-mode",
+  "name": "xQc mode",
+  "version": "0.1.0",
+  "description": "Adds the swarm-it skill: split a prompt into as many tasks as this computer can run as parallel sub-agents, run them, and report.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "skills": [
+      {
+        "id": "swarm-it",
+        "path": "skills/swarm-it"
+      }
+    ]
+  }
+}
