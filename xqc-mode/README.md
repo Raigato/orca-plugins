@@ -3,8 +3,8 @@
 Go fast: hand a big prompt to a swarm of sub-agents.
 
 For now the plugin adds one agent skill, **`swarm-it`**
-([`skills/swarm-it/SKILL.md`](./skills/swarm-it/SKILL.md)). When you ask your agent to "swarm it"
-(or "xQc mode", "fan out", "split this up"), it:
+([`skills/swarm-it/SKILL.md`](./skills/swarm-it/SKILL.md)). It never runs on its own: the agent
+can't pick it up by itself, you start it explicitly with `/swarm-it <prompt>`. It then:
 
 1. **Sizes the swarm** — reads the CPU count and free memory and picks how many sub-agents this
    computer can run at once (`min(cpus - 1, free GB, 16)`, or 4 if it can't tell).

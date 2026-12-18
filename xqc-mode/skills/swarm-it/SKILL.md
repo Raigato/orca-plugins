@@ -1,11 +1,15 @@
 ---
 name: swarm-it
-description: Fan a prompt out to a swarm of parallel sub-agents. Measures how many sub-agents this computer can run at once, splits the prompt into that many independent tasks, dispatches them all in parallel, then merges their results into one report. Use when the user says "swarm it", "xQc mode", "split this up", "fan out", or asks for a large task to be done in parallel.
+description: Fan a prompt out to a swarm of parallel sub-agents. Measures how many sub-agents this computer can run at once, splits the prompt into that many independent tasks, dispatches them all in parallel, then merges their results into one report.
+disable-model-invocation: true
+argument-hint: <prompt to swarm>
 ---
 
 # Swarm it
 
-Take the user's prompt, split it into independent tasks, run each task in its own sub-agent at the
+Only run when the user invokes `/swarm-it` explicitly. The prompt to swarm is: $ARGUMENTS
+
+Take that prompt (or, if it is empty, the user's latest request), split it into independent tasks, run each task in its own sub-agent at the
 same time, and report back. Sizing the swarm comes first: never start more sub-agents than this
 computer can run at once.
 
